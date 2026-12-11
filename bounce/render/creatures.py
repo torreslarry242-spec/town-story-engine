@@ -7,6 +7,8 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   cootie      the small cootie bug that spreads it (green, big eyes); scale 0.3-0.5 for swarms
   queen       the Cootie Queen: crowned, angry face, purple-spotted, big wings; use scale 3.5-4.5
   dog         a friendly brown dog with floppy ears and a red collar (scale 0.8)
+  cat         an orange tabby cat, pointy ears, green eyes, tail up (scale 0.6-0.8); "cat:sash" adds the
+              mayor's sash, "cat:crown" a gold crown, "cat:sash:crown" both
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -16,7 +18,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -143,6 +145,40 @@ def dog(k, coat="#c58a50"):
     k.box((1.2, 0.2, 0.25), (0, 1.0, 2.0), "#ef4444", bevel=0.06)                          # collar
 
 
+def cat(k, sash=False, crown=False):
+    coat, stripe, cream = "#f39a2b", "#c2641a", "#fde7c4"
+    k.box((1.1, 2.3, 1.05), (0, 0, 1.45), coat, bevel=0.32)                                  # body
+    for y in (0.55, -0.15, -0.85):
+        k.box((1.14, 0.22, 0.4), (0, y, 1.9), stripe, bevel=0.08)                           # back stripes
+    k.box((0.8, 0.9, 0.5), (0, 0.55, 1.05), cream, bevel=0.2)                                # belly
+    k.box((1.25, 1.1, 1.05), (0, 1.35, 2.35), coat, bevel=0.32)                             # head
+    k.box((0.55, 0.3, 0.35), (0, 1.95, 2.1), cream, bevel=0.12)                             # muzzle
+    k.sphere(0.09, (0, 2.12, 2.25), "#f472b6", rough=0.3)                                   # nose
+    k.box((0.36, 0.04, 0.08), (0, 2.1, 2.02), "#7c2d12", bevel=0.02)                        # mouth
+    for sx in (-1, 1):
+        k.sphere(0.17, (sx * 0.32, 1.88, 2.52), "#22c55e", scale=(1, 0.5, 1.15), rough=0.25)    # green eyes
+        k.box((0.08, 0.05, 0.26), (sx * 0.32, 1.98, 2.52), "#111111", bevel=0.02)          # slit pupils
+        k.sphere(0.04, (sx * 0.28, 1.99, 2.6), "#ffffff", rough=0.2)
+        k.cyl(0.28, 0.55, (sx * 0.38, 1.3, 3.05), coat, r2=0.02, sides=4, bevel=0.0)        # pointy ears
+        k.cyl(0.14, 0.3, (sx * 0.38, 1.4, 3.0), "#f9a8d4", r2=0.01, sides=4, bevel=0.0)
+        for i in range(2):                                                                  # whiskers
+            k.box((0.55, 0.03, 0.03), (sx * 0.5, 2.05, 2.12 + i * 0.1), "#ffffff", rot=(0, sx * (8 - 16 * i), 0), bevel=0.0)
+        for y in (0.75, -0.75):
+            k.box((0.32, 0.32, 0.95), (sx * 0.35, y, 0.48), coat, bevel=0.1)                # legs
+            k.box((0.36, 0.42, 0.16), (sx * 0.35, y + 0.06, 0.08), cream, bevel=0.06)       # paws
+    k.box((0.24, 0.24, 1.5), (0, -1.25, 2.3), coat, rot=(-20, 0, 0), bevel=0.1)             # tail up
+    k.box((0.26, 0.26, 0.45), (0, -1.5, 3.05), stripe, rot=(20, 0, 0), bevel=0.1)            # tail tip
+    if sash:
+        k.box((1.2, 0.35, 1.15), (0, 0.6, 1.5), "#dc2626", rot=(0, 35, 0), bevel=0.06)      # mayor's sash
+        k.box((0.3, 0.38, 0.3), (0.15, 0.82, 1.5), "#facc15", bevel=0.05)                   # gold badge
+    if crown:
+        gold = "#facc15"
+        k.box((0.95, 0.75, 0.25), (0, 1.3, 3.0), gold, bevel=0.04)                           # crown band
+        for x in (-0.33, 0.0, 0.33):
+            k.cyl(0.14, 0.4, (x, 1.62, 3.3), gold, r2=0.02, sides=4, bevel=0.0)
+        k.sphere(0.09, (0, 1.68, 3.05), "#ef4444")
+
+
 def gatekeeper(k, pose="down", red=False):
     """The maze's Gatekeeper (2026-11-20): a hunched stone giant, mossy, heavy brow, glowing eyes (cyan, or red when
     it hunts), a big nose (it sniffs) and arms so long the fists hang by its ankles. Kid-sized like the other
@@ -209,6 +245,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         queen(k)
     elif style == "dog":
         dog(k)
+    elif style == "cat":
+        cat(k, sash="sash" in arg.split(":"), crown="crown" in arg.split(":"))
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
