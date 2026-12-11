@@ -119,6 +119,9 @@ def make(clip, provider=None, voice=None, speed=None):
             return path
         except Exception as e:  # noqa: BLE001  (try the next free one)
             print("the %s voice did not work: %s" % (p, e))
+            for old in ("vo_raw.mp3", "vo_raw.wav"):  # don't leave a broken file for the next run to trust
+                if os.path.exists(os.path.join(out_dir, old)):
+                    os.remove(os.path.join(out_dir, old))
     sys.exit("No voice could be made. Check your internet, or record yourself and save it as "
              + os.path.join(out_dir, "vo_raw.mp3"))
 
