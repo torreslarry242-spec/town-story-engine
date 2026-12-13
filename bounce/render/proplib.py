@@ -120,6 +120,14 @@ def soda(k):
     k.cyl(0.265, 0.25, (0, 0, 0.55), "#f8fafc", bevel=0.0)                       # label band
 
 
+def flashlight(k):
+    """A yellow flashlight pointing along +y with a bright glowing lens (reads at night)."""
+    k.cyl(0.17, 1.1, (0, -0.1, 0.2), "#facc15", rot=(90, 0, 0), sides=20, rough=0.4)
+    k.cyl(0.26, 0.35, (0, 0.6, 0.2), "#374151", rot=(90, 0, 0), r2=0.18, sides=20, rough=0.4)
+    k.cyl(0.22, 0.04, (0, 0.79, 0.2), "#fffbe0", rot=(90, 0, 0), sides=20, rough=0.2, emit=12.0)
+    k.box((0.1, 0.2, 0.06), (0, 0.1, 0.39), "#111827", bevel=0.02)                 # switch
+
+
 def toothbrush(k):
     k.box((0.12, 1.2, 0.1), (0, 0, 0.05), "#38bdf8", bevel=0.04)
     k.box((0.16, 0.32, 0.12), (0, 0.55, 0.15), "#f8fafc", bevel=0.03)            # bristles
@@ -615,7 +623,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "controller mug knife soda flashlight toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

@@ -9,6 +9,8 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   dog         a friendly brown dog with floppy ears and a red collar (scale 0.8)
   cat         an orange tabby cat, pointy ears, green eyes, tail up (scale 0.6-0.8); "cat:sash" adds the
               mayor's sash, "cat:crown" a gold crown, "cat:sash:crown" both
+  bogeyman    tall shadowy bogeyman: glowing yellow eyes, toothy grin, long claws ("bogeyman:reach" arms
+              forward); about 6.5 tall at scale 1
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -18,7 +20,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper", "bogeyman")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -230,6 +232,46 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
+def bogeyman(k, reach=False):
+    """The Bogeyman (2026-12-13): tall, thin and hunched, made of shadow (dark purple so it still reads at night),
+    with a ragged cloak, messy spiky hair, glowing yellow eyes and a wide grin of white teeth. Long arms with claws
+    hang to its knees ("reach" holds them straight forward to grab). Faces +y, about 6.5 tall at scale 1."""
+    import bpy
+    body, cloak, dark = "#2e2645", "#3b2f5c", "#15111f"
+    eye, teeth = "#ffd21f", "#f5f5f4"
+    for sx in (-1, 1):                                                                     # thin legs
+        k.box((0.5, 0.55, 2.6), (sx * 0.45, 0, 1.3), body, rough=0.9, bevel=0.1)
+        k.box((0.7, 1.0, 0.3), (sx * 0.45, 0.2, 0.15), dark, rough=0.9, bevel=0.08)
+    k.box((2.2, 1.2, 2.4), (0, 0.15, 3.7), cloak, rot=(12, 0, 0), rough=0.95, bevel=0.15)    # hunched cloak body
+    for i, x in enumerate((-0.9, -0.45, 0.0, 0.45, 0.9)):                                  # ragged cloak hem
+        k.box((0.42, 1.1, 0.5 + 0.25 * (i % 2)), (x, 0.0, 2.35 - 0.12 * (i % 2)), cloak, rough=0.95, bevel=0.05)
+    k.box((1.7, 1.5, 1.5), (0, 0.75, 5.4), body, rough=0.85, bevel=0.2)                    # head
+    for i, (x, z, r) in enumerate(((-0.6, 6.25, 25), (-0.2, 6.4, 8), (0.25, 6.35, -10), (0.65, 6.2, -28))):
+        k.box((0.35, 0.35, 0.9), (x, 0.7, z), dark, rot=(0, r, 0), rough=0.9, bevel=0.05)    # spiky hair
+    for sx in (-1, 1):
+        k.box((0.42, 0.1, 0.32), (sx * 0.38, 1.52, 5.65), eye, emit=10.0, rough=0.4, bevel=0.03)   # glowing eyes
+    k.box((1.2, 0.1, 0.42), (0, 1.51, 5.0), dark, rough=0.9, bevel=0.03)                   # grin
+    for i in range(6):                                                                     # teeth
+        k.box((0.13, 0.08, 0.17), (-0.5 + i * 0.2, 1.55, 5.13 if i % 2 else 4.88), teeth, emit=0.6, rough=0.4,
+              bevel=0.0)
+    for sx, nm in ((-1, "L"), (1, "R")):                                                   # long arms on pivots
+        piv = bpy.data.objects.new("bg_arm_" + nm, None)
+        bpy.context.scene.collection.objects.link(piv)
+        piv.parent = k.root
+        piv.location = (sx * 1.25, 0.3, 4.7)
+        parts = [k.box((0.42, 0.42, 3.4), (0, 0, -1.7), body, rough=0.9, bevel=0.08)]
+        for f in (-0.18, 0.0, 0.18):                                                       # claws
+            parts.append(k.box((0.09, 0.12, 0.55), (f, 0.1, -3.65), teeth, emit=0.4, rough=0.4, bevel=0.0))
+        for o in parts:
+            loc = o.location.copy()
+            o.parent = piv
+            o.location = loc
+        if reach:
+            piv.rotation_euler = (math.radians(95), 0, math.radians(sx * 8))
+        else:
+            piv.rotation_euler = (math.radians(8), math.radians(sx * 8), 0)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -247,6 +289,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         dog(k)
     elif style == "cat":
         cat(k, sash="sash" in arg.split(":"), crown="crown" in arg.split(":"))
+    elif style == "bogeyman":
+        bogeyman(k, reach="reach" in arg.split(":"))
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
