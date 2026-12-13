@@ -596,6 +596,14 @@ def pizza_box_open(k):
         k.box((0.12, 0.12, 0.06), (x, y, 0.35), "#b45309", rough=0.9, bevel=0.0)
 
 
+def golden_basketball(k):
+    """A shiny gold basketball with dark seams (glows a little so it reads at night)."""
+    r = 0.8
+    k.sphere(r, (0, 0, r), "#facc15", rough=0.25, emit=0.6)
+    for sc in ((1.01, 0.05, 1.01), (0.05, 1.01, 1.01), (1.01, 1.01, 0.05)):
+        k.sphere(r, (0, 0, r), "#3f2a05", scale=sc, rough=0.6)
+
+
 def finish_ribbon(k):
     """Two posts with a finish banner on top and a ribbon across (race finish line)."""
     for x in (-4.0, 4.0):
@@ -611,7 +619,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon golden_basketball").split()}
 
 
 def build(name, parent=None):
