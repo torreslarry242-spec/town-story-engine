@@ -128,6 +128,16 @@ def flashlight(k):
     k.box((0.1, 0.2, 0.06), (0, 0.1, 0.39), "#111827", bevel=0.02)                 # switch
 
 
+def golden_key(k):
+    """A big old-fashioned golden key along +y: ring bow, long shaft, two teeth; glows a little (reads at night)."""
+    g = "#fbbf24"
+    k.cyl(0.32, 0.12, (0, -0.65, 0.3), g, rot=(0, 90, 0), sides=24, rough=0.25, emit=1.5)
+    k.cyl(0.17, 0.14, (0, -0.65, 0.3), "#7c2d12", rot=(0, 90, 0), sides=20, rough=0.4)
+    k.box((0.12, 1.1, 0.12), (0, 0.15, 0.3), g, bevel=0.03, rough=0.25, emit=1.5)
+    k.box((0.1, 0.12, 0.3), (0, 0.55, 0.17), g, bevel=0.02, rough=0.25, emit=1.5)
+    k.box((0.1, 0.12, 0.22), (0, 0.35, 0.2), g, bevel=0.02, rough=0.25, emit=1.5)
+
+
 def toothbrush(k):
     k.box((0.12, 1.2, 0.1), (0, 0, 0.05), "#38bdf8", bevel=0.04)
     k.box((0.16, 0.32, 0.12), (0, 0.55, 0.15), "#f8fafc", bevel=0.03)            # bristles
@@ -661,7 +671,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda flashlight toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "controller mug knife soda flashlight golden_key toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

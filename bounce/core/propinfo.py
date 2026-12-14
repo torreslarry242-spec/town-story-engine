@@ -17,6 +17,7 @@ PROPS = {
     "knife":        dict(size=(0.25, 2.0, 0.12), hand=True),
     "soda":         dict(size=(0.55, 0.55, 1.0), hand=True),
     "flashlight":   dict(size=(0.55, 1.8, 0.5), hand=True),
+    "golden_key":   dict(size=(0.65, 1.5, 0.65), hand=True),
     "toothbrush":   dict(size=(0.18, 1.5, 0.2), hand=True),
     "ticket":       dict(size=(1.0, 0.04, 0.55), hand=True),
     "remote":       dict(size=(0.4, 1.3, 0.18), hand=True),
