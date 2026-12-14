@@ -215,6 +215,44 @@ def mud(k):
               bevel=0.0)
 
 
+def birthday_cake(k):
+    """A big three-layer birthday cake: pink frosting, sprinkles and glowing candles."""
+    import random as _r
+    rng = _r.Random(7)
+    for i, (r, h, c) in enumerate(((1.3, 0.7, "#fbcfe8"), (1.0, 0.6, "#f9a8d4"), (0.7, 0.5, "#fbcfe8"))):
+        z = (0.0, 0.7, 1.3)[i]
+        k.cyl(r, h, (0, 0, z + h / 2), c, sides=32, rough=0.6)
+        k.cyl(r + 0.04, 0.1, (0, 0, z + h - 0.05), "#ffffff", sides=32, rough=0.5)          # frosting rim
+        for _ in range(10):
+            a = rng.uniform(0, 6.283)
+            import math as _m
+            k.box((0.08, 0.08, 0.08), (r * _m.cos(a), r * _m.sin(a), z + rng.uniform(0.15, h - 0.15)),
+                  rng.choice(["#ef4444", "#3b82f6", "#22c55e", "#facc15"]), bevel=0.0)
+    k.cyl(1.4, 0.08, (0, 0, 0.04), "#e5e7eb", sides=32)                                  # plate
+    for x, y in ((-0.3, -0.2), (0.3, -0.2), (0.0, 0.3)):
+        k.cyl(0.05, 0.5, (x, y, 2.05), "#60a5fa", sides=10)
+        k.sphere(0.08, (x, y, 2.38), "#ffb020", emit=6.0)                                  # flames
+
+
+def gift_box(k):
+    """A red present with a gold ribbon and a big bow."""
+    k.box((1.6, 1.6, 1.4), (0, 0, 0.7), "#dc2626", rough=0.5, bevel=0.05)
+    k.box((1.64, 0.3, 1.44), (0, 0, 0.7), "#facc15", rough=0.35, bevel=0.02)
+    k.box((0.3, 1.64, 1.44), (0, 0, 0.7), "#facc15", rough=0.35, bevel=0.02)
+    for sx in (-1, 1):
+        k.box((0.6, 0.3, 0.45), (sx * 0.32, 0, 1.6), "#facc15", rot=(0, sx * 25, 0), rough=0.35, bevel=0.1)
+
+
+def gift_box_dark(k):
+    """A black present with a purple ribbon that glows a little: the mysterious one."""
+    k.box((1.6, 1.6, 1.4), (0, 0, 0.7), "#111018", rough=0.4, bevel=0.05)
+    k.box((1.64, 0.3, 1.44), (0, 0, 0.7), "#a855f7", rough=0.35, emit=2.5, bevel=0.02)
+    k.box((0.3, 1.64, 1.44), (0, 0, 0.7), "#a855f7", rough=0.35, emit=2.5, bevel=0.02)
+    for sx in (-1, 1):
+        k.box((0.6, 0.3, 0.45), (sx * 0.32, 0, 1.6), "#a855f7", rot=(0, sx * 25, 0), rough=0.35, emit=2.5,
+              bevel=0.1)
+
+
 def cookie_jar(k):
     k.cyl(0.6, 1.2, (0, 0, 0.6), "#bfe3f5", rough=0.15, sides=28)                  # glass
     k.cyl(0.66, 0.2, (0, 0, 1.3), "#b45309", sides=28)                             # lid
@@ -627,7 +665,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon golden_basketball").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon golden_basketball birthday_cake gift_box gift_box_dark").split()}
 
 
 def build(name, parent=None):
