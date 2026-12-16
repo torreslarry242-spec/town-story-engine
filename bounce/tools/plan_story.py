@@ -486,6 +486,8 @@ def build_beat(plan, i):
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
+        if d.get("already"):                     # done before the beat starts (e.g. already sitting): only the end
+            t = -3.0                             # state is on screen
         if verb == "sfx":
             S.effect(t, "sfx", name=d["name"], gain=d.get("gain", 0.8), dur=d.get("dur"))
             continue
