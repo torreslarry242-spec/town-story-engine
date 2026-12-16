@@ -457,6 +457,8 @@ def build_beat(plan, i):
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     if b.get("look"):
         S.look = b["look"]
+    if plan.p.get("spot_color"):                 # cootie spots in another colour, e.g. ["#e0262b", "#a3171b"]
+        S.spot_color = plan.p["spot_color"]
     cast = plan.p["cast"]
     who = set(b.get("place", {})) | {d["who"] for d in b.get("do", []) if "who" in d}
     actors = {}

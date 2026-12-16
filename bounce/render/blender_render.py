@@ -192,8 +192,9 @@ def _bug_kit(aname, rig):
     import random as _r
     from mathutils import Vector as _V
     rng = _r.Random(sum(map(ord, aname)) * 7919)
-    spot_m = bsets.mat("cootie_spot", "#5fd13f", 0.45)
-    dark_m = bsets.mat("cootie_spot_dk", "#3c9a2a", 0.5)
+    sc_ = data.get("spot_color") or ["#5fd13f", "#3c9a2a"]           # plan "spot_color" (default green)
+    spot_m = bsets.mat("cootie_spot_" + sc_[0], sc_[0], 0.45)
+    dark_m = bsets.mat("cootie_spot_dk_" + sc_[-1], sc_[-1], 0.5)
     me = bpy.data.meshes.new("cootie_spot")                         # one shared flattened-sphere mesh
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=1.0)
