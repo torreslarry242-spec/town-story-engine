@@ -71,7 +71,7 @@ LOOKS["fog"] = dict(           # treetops: soft daylight, everything far sinks i
     ambient=dict(color="#b8c2e6", strength=0.7),
 )
 LOOKS["fogfloor"] = dict(      # under the fog: dim blue-grey gloom, thick close haze, mushrooms glow
-    exposure=0.0, sat=1.0, contrast=0.05, lift=(0.0, 0.0, 0.0),
+    exposure=0.25, sat=1.0, contrast=0.05, lift=(0.0, 0.0, 0.0),
     bloom=0.5, bloom_threshold=0.8, bloom_size=0.6,
     haze=dict(color="#8c9a9f", start=14.0, scale=45.0, max=0.95),
     dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),

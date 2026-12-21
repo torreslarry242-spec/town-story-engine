@@ -43,7 +43,7 @@ def build(rng, lk):
                   (w * 0.9, w * 0.35, 1.0), root, yaw=math.degrees(a))
 
     # the big trunks near the stage (the trees the town lives in), and a forest of them fading into fog
-    for (x, y, w) in ((0.0, -10.5, 5.5), (-26.0, -9.5, 4.5), (27.0, -9.5, 4.5)):
+    for (x, y, w) in ((10.0, -14.0, 5.5), (-26.0, -9.5, 4.5), (27.0, -9.5, 4.5)):
         trunk_at(x, y, w)
     for i in range(70):
         a = rng.uniform(0, 2 * math.pi)
@@ -69,7 +69,7 @@ def build(rng, lk):
         a = rng.uniform(0, 2 * math.pi)
         r = rng.uniform(9, 40)
         x, y = math.cos(a) * r, math.sin(a) * r
-        if y > 4 and abs(x) < 9:
+        if y > 0 and abs(x) < 20 + 0.5 * y:
             continue
         Pk.box((x, y, 0.12), (rng.uniform(2.5, 5.0), 0.9, 0.22), plank if i % 2 else plank2,
                yaw=rng.uniform(0, 180))
@@ -86,7 +86,7 @@ def build(rng, lk):
         a = rng.uniform(0, 2 * math.pi)
         r = rng.uniform(8, 60)
         x, y = math.cos(a) * r, math.sin(a) * r
-        if y > 3 and abs(x) < 8:
+        if y > 0 and abs(x) < 20 + 0.5 * y:
             continue
         s = rng.uniform(1.0, 3.0)
         M.box((x, y, s * 0.25), (s, s * 0.8, s * 0.5), moss if i % 3 else rock, yaw=rng.uniform(0, 90))
@@ -111,6 +111,8 @@ def build(rng, lk):
         a = rng.uniform(0, 2 * math.pi)
         r = rng.uniform(12, 150)
         x, y = math.cos(a) * r, math.sin(a) * r
+        if y > -6 and abs(x) < 34 + 0.6 * max(y, 0):
+            continue                                     # keep the camera lane and stage clear
         s = rng.uniform(3, 8) * (1 + r / 120)
         F.box((x, y, rng.uniform(0.2, 1.0)), (s, s * rng.uniform(0.6, 1.2), rng.uniform(0.8, 2.2)), puff,
               yaw=rng.uniform(0, 90))
