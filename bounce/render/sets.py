@@ -70,6 +70,14 @@ LOOKS["fog"] = dict(           # treetops: soft daylight, everything far sinks i
     sun=dict(energy=2.4, elev=55.0, az=-30.0, color="#fff4e2", angle=3.0),
     ambient=dict(color="#b8c2e6", strength=0.7),
 )
+LOOKS["fogfloor"] = dict(      # under the fog: dim blue-grey gloom, thick close haze, mushrooms glow
+    exposure=0.0, sat=1.0, contrast=0.05, lift=(0.0, 0.0, 0.0),
+    bloom=0.5, bloom_threshold=0.8, bloom_size=0.6,
+    haze=dict(color="#8c9a9f", start=14.0, scale=45.0, max=0.95),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=0.9, elev=70.0, az=-30.0, color="#dfe8f0", angle=10.0),
+    ambient=dict(color="#9fb0c8", strength=0.8),
+)
 LOOKS["hall"] = dict(          # school interiors: bright even fluorescent key, clean whites, colour from the props
     exposure=0.05, sat=1.05, contrast=0.04, lift=(0.0, 0.0, 0.0),
     bloom=0.35, bloom_threshold=0.92, bloom_size=0.5, haze=None,
