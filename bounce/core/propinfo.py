@@ -30,6 +30,7 @@ PROPS = {
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),
     "mud":          dict(size=(4.5, 3.5, 0.06)),
+    "footprints":   dict(size=(1.3, 5.6, 0.06)),
     "cookie_jar":   dict(size=(1.3, 1.3, 1.7)),
     "plates_broken": dict(size=(3.2, 2.6, 0.2)),
     "plate_stack":  dict(size=(1.6, 1.6, 0.7)),

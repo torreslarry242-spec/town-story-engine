@@ -225,6 +225,16 @@ def mud(k):
               bevel=0.0)
 
 
+def footprints(k):
+    """A short trail of boot prints in snow (dark blue-grey), walking toward -y. Raised to z 0.1 so they sit on
+    raised path slabs (xmas_square's path is 0.08 thick)."""
+    for i in range(6):
+        side = 0.38 if i % 2 else -0.38
+        y = 2.2 - i * 0.9
+        k.box((0.5, 0.85, 0.03), (side, y, 0.1), "#28324e", rough=0.95, bevel=0.0)          # sole
+        k.box((0.42, 0.3, 0.032), (side, y + 0.62, 0.1), "#28324e", rough=0.95, bevel=0.0)   # heel
+
+
 def birthday_cake(k):
     """A big three-layer birthday cake: pink frosting, sprinkles and glowing candles."""
     import random as _r
@@ -672,7 +682,7 @@ def finish_ribbon(k):
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda flashlight golden_key toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
-    "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
+    "lamp_broken mud footprints cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon golden_basketball birthday_cake gift_box gift_box_dark").split()}
