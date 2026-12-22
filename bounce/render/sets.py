@@ -78,6 +78,8 @@ LOOKS["fogfloor"] = dict(      # under the fog: dim blue-grey gloom, thick close
     sun=dict(energy=0.9, elev=70.0, az=-30.0, color="#dfe8f0", angle=10.0),
     ambient=dict(color="#9fb0c8", strength=0.8),
 )
+LOOKS["blackout"] = dict(LOOKS["night"], exposure=-2.2, bloom=0.8,     # the lights just went out
+                         ambient=dict(color="#2a2f60", strength=0.15))
 LOOKS["hall"] = dict(          # school interiors: bright even fluorescent key, clean whites, colour from the props
     exposure=0.05, sat=1.05, contrast=0.04, lift=(0.0, 0.0, 0.0),
     bloom=0.35, bloom_threshold=0.92, bloom_size=0.5, haze=None,
