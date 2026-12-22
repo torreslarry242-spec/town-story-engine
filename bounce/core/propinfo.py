@@ -31,6 +31,7 @@ PROPS = {
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),
     "mud":          dict(size=(4.5, 3.5, 0.06)),
     "footprints":   dict(size=(1.3, 5.6, 0.06)),
+    "cage":         dict(size=(5.0, 5.0, 7.2), open=True),     # bars: see-through, never blocks a shot
     "cookie_jar":   dict(size=(1.3, 1.3, 1.7)),
     "plates_broken": dict(size=(3.2, 2.6, 0.2)),
     "plate_stack":  dict(size=(1.6, 1.6, 0.7)),
@@ -80,6 +81,7 @@ PROPS = {
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
+OPEN = {k for k, v in PROPS.items() if v.get("open")}      # see-through props (cage bars): never block a shot
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
 SURFACES = {

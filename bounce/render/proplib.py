@@ -235,6 +235,24 @@ def footprints(k):
         k.box((0.42, 0.3, 0.032), (side, y + 0.62, 0.1), "#28324e", rough=0.95, bevel=0.0)   # heel
 
 
+def cage(k):
+    """A big iron cage a kid fits inside (4.8 x 4.8 x 7): base, roof, corner posts and thin bars all round.
+    The front (+y) bars are spaced wide so the face inside reads."""
+    iron = "#2d2f36"
+    k.box((5.0, 5.0, 0.3), (0, 0, 0.15), iron, rough=0.5)
+    k.box((5.0, 5.0, 0.3), (0, 0, 7.0), iron, rough=0.5)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box((0.3, 0.3, 7.0), (sx * 2.35, sy * 2.35, 3.5), iron, rough=0.5)
+    for i in range(-3, 4):                                   # back + sides: dense bars
+        k.cyl(0.07, 6.6, (i * 0.65, -2.35, 3.55), iron, sides=8)
+        k.cyl(0.07, 6.6, (-2.35, i * 0.65, 3.55), iron, sides=8)
+        k.cyl(0.07, 6.6, (2.35, i * 0.65, 3.55), iron, sides=8)
+    for x in (-1.75, -1.0, 1.0, 1.75):                       # front: gap in the middle for the face
+        k.cyl(0.07, 6.6, (x, 2.35, 3.55), iron, sides=8)
+    k.box((5.0, 0.2, 0.25), (0, 2.35, 2.0), iron, rough=0.5)   # front cross bar (below the face)
+
+
 def birthday_cake(k):
     """A big three-layer birthday cake: pink frosting, sprinkles and glowing candles."""
     import random as _r
@@ -682,7 +700,7 @@ def finish_ribbon(k):
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda flashlight golden_key toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
-    "lamp_broken mud footprints cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
+    "lamp_broken mud footprints cage cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon golden_basketball birthday_cake gift_box gift_box_dark").split()}

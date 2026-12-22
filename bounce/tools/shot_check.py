@@ -80,6 +80,16 @@ def _visible_prop(p, t):
     return vis
 
 
+def _open_props():
+    try:
+        import os, sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core"))
+        import propinfo
+        return propinfo.OPEN
+    except Exception:
+        return set()
+
+
 def _prop_boxes(S, t):
     out = []
     for p in S.props:
@@ -89,6 +99,8 @@ def _prop_boxes(S, t):
             if abs(((yaw + 45) % 180) - 45) > 45:          # turned ~90 deg: swap the footprint
                 sx, sy = sy, sx
             if sz < 0.3:                       # flat things on the floor (mud, paper) never block
+                continue
+            if p.get("prop") in _open_props():  # see-through (cage bars): you look between them
                 continue
             out.append(((p.get("name") or "prop") + "@(%.0f,%.0f)" % (x, y), [x - sx / 2, y - sy / 2, z], [x + sx / 2, y + sy / 2, z + sz]))
     return out
