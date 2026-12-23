@@ -138,15 +138,17 @@ def _impact(scene, a, t, along, beside=2.2, n=4, burst=1.6):
     """Impact lines (2 fr) at the body centre and two small puffs beside it (not inside it)."""
     if scene is None:
         return
+    k = getattr(a, "size", 1.0)                # small characters make small puffs
+    along, beside = along * k, beside * k
     fx, fy = _fwd(a, t)
     rx, ry = _right(a, t)
     x = a.value("root.x", t) + fx * along
     y = a.value("root.y", t) + fy * along
     if burst:
-        scene.effect(t, "impact", pos=(x, y, 0.6), radius=burst, n=7, style="burst", frames=2)
+        scene.effect(t, "impact", pos=(x, y, 0.6 * k), radius=burst * k, n=7, style="burst", frames=2)
     for s in (-1, 1):
-        scene.effect(t, "dust", pos=(x + rx * beside * s, y + ry * beside * s, 0.0), n=n, size=0.35, spread=1.0,
-                     dur=0.1)
+        scene.effect(t, "dust", pos=(x + rx * beside * s, y + ry * beside * s, 0.0), n=n, size=0.35 * k,
+                     spread=1.0 * k, dur=0.1)
 
 
 # ------------------------------------------------------------------ falls

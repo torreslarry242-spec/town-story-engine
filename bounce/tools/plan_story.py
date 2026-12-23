@@ -523,10 +523,15 @@ def build_beat(plan, i):
         elif verb == "drop":
             h = d.get("height", 8.0)
             drop_from(a, max(0.0, t - d.get("time", 0.7)), t, h)
-            fall_now(S, a, t, face=d.get("face", "love"))
-            S.effect(t, "sfx", name="thud", gain=1.0)
-            S.effect(t, "impact", pos=(a.value("root.x", t), a.value("root.y", t), 0.3))
-            falls.append((t, a))
+            k = getattr(a, "size", 1.0)
+            if d.get("feet"):                        # "feet": true = lands standing up (no fall, no crater)
+                S.effect(t, "sfx", name="hit_soft_light", gain=0.6)
+            else:
+                fall_now(S, a, t, face=d.get("face", "love"))
+                S.effect(t, "sfx", name="thud", gain=1.0)
+                S.effect(t, "impact", pos=(a.value("root.x", t), a.value("root.y", t), 0.3),
+                         **({"radius": 2.0 * k} if k != 1.0 else {}))
+                falls.append((t, a))
         elif verb == "fall_back":
             FL.fall_back(a, t, scene=S)
             S.effect(t + 0.2, "sfx", name="thud", gain=0.8)
