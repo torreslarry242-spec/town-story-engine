@@ -11,6 +11,8 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
               mayor's sash, "cat:crown" a gold crown, "cat:sash:crown" both
   bogeyman    tall shadowy bogeyman: glowing yellow eyes, toothy grin, long claws ("bogeyman:reach" arms
               forward); about 6.5 tall at scale 1
+  snowman     a kid turned into a snowman: three blocky snowballs, stick arms, coal eyes wide with fright, carrot
+              nose ("snowman:#3b82f6" = that scarf colour, the kid's own; default red); about 5.4 tall at scale 1
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -20,7 +22,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper", "bogeyman")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper", "bogeyman", "snowman")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -272,6 +274,25 @@ def bogeyman(k, reach=False):
             piv.rotation_euler = (math.radians(8), math.radians(sx * 8), 0)
 
 
+def snowman(k, scarf="#d8262c"):
+    """A kid turned into a snowman (2026-12-23): kid-sized blocky snowballs, a scarf in the kid's colour, stick
+    arms raised a little, big round coal eyes (frightened), carrot nose, small open mouth. Faces +y."""
+    white, coal, stick, carrot = "#f4f8ff", "#151515", "#6b4226", "#ff7a1a"
+    k.box((2.4, 2.4, 2.2), (0, 0, 1.1), white, rough=0.6, bevel=0.25)
+    k.box((1.8, 1.8, 1.7), (0, 0, 3.0), white, rough=0.6, bevel=0.22)
+    k.box((1.5, 1.5, 1.4), (0, 0, 4.55), white, rough=0.6, bevel=0.2)
+    k.box((1.95, 1.95, 0.32), (0, 0, 3.86), scarf, rough=0.7, bevel=0.06)
+    k.box((0.45, 0.2, 1.1), (0.55, 0.95, 3.4), scarf, rough=0.7, bevel=0.05, rot=(0, 10, 0))   # scarf tail
+    for z in (1.4, 2.6, 3.2):                                                       # coal buttons
+        k.box((0.22, 0.12, 0.22), (0, 1.22 if z < 2 else 0.92, z), coal, bevel=0.03)
+    for sx in (-1, 1):
+        k.box((0.36, 0.1, 0.42), (sx * 0.33, 0.78, 4.8), coal, rough=0.4, bevel=0.06)       # wide eyes
+        k.box((0.12, 0.11, 0.12), (sx * 0.33 + 0.06, 0.82, 4.88), white, emit=0.8, bevel=0.0)  # eye shine
+        k.box((0.12, 0.12, 1.6), (sx * 1.45, 0, 3.4), stick, rough=0.9, bevel=0.02, rot=(0, sx * -55, 0))
+    k.cyl(0.13, 0.75, (0, 1.1, 4.45), carrot, rot=(-90, 0, 0), r2=0.02, sides=8, bevel=0.0)
+    k.box((0.36, 0.1, 0.22), (0, 0.78, 4.12), coal, bevel=0.04)                             # little "o" mouth
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -291,6 +312,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         cat(k, sash="sash" in arg.split(":"), crown="crown" in arg.split(":"))
     elif style == "bogeyman":
         bogeyman(k, reach="reach" in arg.split(":"))
+    elif style == "snowman":                         # "snowman" or "snowman:#3b82f6" (scarf colour)
+        snowman(k, scarf=arg or "#d8262c")
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
