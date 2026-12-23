@@ -465,6 +465,12 @@ def build_beat(plan, i):
     for k, name in enumerate(sorted(who)):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
         actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
+        actors[name].size = float((plan.p.get("sizes") or {}).get(name, (b.get("sizes") or {}).get(name, 1.0)))
+        if (b.get("sizes") or {}).get(name):          # beat "sizes" wins over the plan's
+            actors[name].size = float(b["sizes"][name])
+        lift = (b.get("lift") or {}).get(name)        # "lift": {"pip": 3.1} = stands this high (on a shelf, a table)
+        if lift:
+            actors[name].layers.append(lambda a, t, h=float(lift): {"root.z": h})
         pl = b.get("place", {}).get(name) or []
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
@@ -482,6 +488,9 @@ def build_beat(plan, i):
             fly_to(actors[name], 0.0, float(h), 0.0)
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
+    for e in b.get("fx", []):           # "fx": [{"kind": "dust", "at": "w1", "pos": [x, y, z], "n", "size", "spread",
+        e = dict(e)                     #  "dur"}] = a puff of steam / snow / smoke placed by hand
+        S.effect(at(e.pop("at", 0.0)), e.pop("kind"), **e)
     busy, falls, walkers, reactions = set(), [], [], []
     for d in b.get("do", []):
         verb = d["do"]

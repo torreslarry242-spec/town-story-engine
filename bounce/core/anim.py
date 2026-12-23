@@ -133,6 +133,7 @@ class Actor:
         self.face_keys = []     # (t, face name) for expression swaps
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
+        self.size = 1.0          # body scale about the feet (plan "sizes": 0.3 = elf-on-the-shelf small)
 
     # -------------------------------------------------- authoring
     def value(self, c, t):
@@ -343,7 +344,7 @@ class Actor:
         z = p["root.z"]
         g = max(0.0, min(1.0, p["root.ground"]))
         if g > 0:
-            z = z - g * lowest_point(eul)
+            z = z - g * lowest_point(eul) * self.size
         return dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p)
 
     def bounds(self, t, hair=0.6):
@@ -354,12 +355,13 @@ class Actor:
         yw = w["yaw"]
         c, s_ = math.cos(yw), math.sin(yw)
         lx, ly, lz = w["loc"]
-        wp = [(lx + px * c - py * s_, ly + px * s_ + py * c, lz + pz) for px, py, pz in pts]
+        k = self.size
+        wp = [(lx + k * (px * c - py * s_), ly + k * (px * s_ + py * c), lz + k * pz) for px, py, pz in pts]
         hx, hy, hz = head
-        hw = (lx + hx * c - hy * s_, ly + hx * s_ + hy * c, lz + hz)
+        hw = (lx + k * (hx * c - hy * s_), ly + k * (hx * s_ + hy * c), lz + k * hz)
         mn = tuple(min(q[i] for q in wp) for i in range(3))
         mx = tuple(max(q[i] for q in wp) for i in range(3))
-        return dict(min=mn, max=mx, head=hw, top=max(mx[2], hw[2] + 0.6 + hair))
+        return dict(min=mn, max=mx, head=hw, top=max(mx[2], hw[2] + k * (0.6 + hair)))
 
     def event(self, t, name, **data):
         """Record a key moment of a move (e.g. "land", "impact", "contact", "sit", "stop") so cameras and
@@ -654,6 +656,8 @@ class Scene:
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
                     face=a.face_at(t), vis=a.visible_at(t))
+                if getattr(a, "size", 1.0) != 1.0:
+                    fr["actors"][a.name]["size"] = a.size
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):

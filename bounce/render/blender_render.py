@@ -553,6 +553,8 @@ for i, fr in enumerate(frames):
         r = rig["root"]
         r.location = st["loc"]
         r.rotation_euler = (0, 0, st["yaw"])
+        r.scale = (st.get("size", 1.0),) * 3
+        r.keyframe_insert("scale", frame=f)
         r.keyframe_insert("location", frame=f)
         r.keyframe_insert("rotation_euler", frame=f)
         r.hide_render = not st.get("vis", True)
