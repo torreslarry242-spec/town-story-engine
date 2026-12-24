@@ -658,6 +658,9 @@ class Scene:
                     face=a.face_at(t), vis=a.visible_at(t))
                 if getattr(a, "size", 1.0) != 1.0:
                     fr["actors"][a.name]["size"] = a.size
+                # how deep the feet are pushed below the floor (sinking), apart from ground contact: a body
+                # lying flat has its root below 0 but is not in a hole
+                fr["actors"][a.name]["sunk"] = round(max(0.0, -w["pose"]["root.z"]), 4)
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):

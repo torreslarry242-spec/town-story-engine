@@ -374,8 +374,15 @@ def _make_hole(aname):
     HOLES[aname] = (root, objs)
 
 
+def _sunk(st):
+    """Depth below the floor: the bake's "sunk" (newer bakes), else how far the root is below 0."""
+    if "sunk" in st:
+        return st["sunk"]
+    return -st.get("loc", (0, 0, 0))[2]
+
+
 for aname in rigs:
-    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
+    if any(_sunk(fr["actors"].get(aname, {})) > 0.08 for fr in frames):
         _make_hole(aname)
 
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
@@ -583,7 +590,7 @@ def _apply_frame(scn, *_):
                 o.hide_render = not show
         if name in HOLES:
             root, objs = HOLES[name]
-            depth = -st["loc"][2]
+            depth = _sunk(st)
             show = vis and depth > 0.08
             for o in objs:
                 o.hide_render = not show
@@ -612,7 +619,7 @@ HOLE_Z = {}                         # (actor, frame) -> floor height under that 
 for _fi, _fr in enumerate(frames):
     for _n in HOLES:
         _st = _fr["actors"].get(_n)
-        if _st and _st["loc"][2] < -0.08:
+        if _st and _sunk(_st) > 0.08:
             HOLE_Z[(_n, _fi + 1)] = _ground_z(_st["loc"][0], _st["loc"][1])
 bpy.app.handlers.frame_change_pre.append(_apply_frame)
 
