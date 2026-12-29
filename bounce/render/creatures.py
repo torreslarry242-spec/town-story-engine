@@ -13,6 +13,10 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
               forward); about 6.5 tall at scale 1
   snowman     a kid turned into a snowman: three blocky snowballs, stick arms, coal eyes wide with fright, carrot
               nose ("snowman:#3b82f6" = that scarf colour, the kid's own; default red); about 5.4 tall at scale 1
+  shadow      a kid's shadow come to life: solid black blocky kid with glowing white eyes and swinging legs
+              ("shadow:girl" adds pigtails); about 5.2 tall at scale 1, same as the kids
+  seal        a friendly grey seal sitting up; its front flippers clap when the plan gives "clap": [["w2", "w9"]]
+              ("seal:ball" balances a red ball on its nose); about 4 tall at scale 1
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -22,7 +26,8 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper", "bogeyman", "snowman")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper", "bogeyman", "snowman",
+          "shadow", "seal")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -293,6 +298,73 @@ def snowman(k, scarf="#d8262c"):
     k.box((0.36, 0.1, 0.22), (0, 0.78, 4.12), coal, bevel=0.04)                             # little "o" mouth
 
 
+def _pivot(k, name, loc, side):
+    import bpy
+    piv = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(piv)
+    piv.parent = k.root
+    piv.location = loc
+    piv["side"] = side
+    return piv
+
+
+def _adopt(piv, parts):
+    for o in parts:
+        loc = o.location.copy()
+        o.parent = piv
+        o.location = (loc[0] - piv.location[0], loc[1] - piv.location[1], loc[2] - piv.location[2])
+
+
+def shadow(k, girl=False):
+    """A kid's shadow come to life (2026-12-29): a solid black blocky kid (very dark blue-grey so it still reads
+    at night) with two small glowing white eyes. Legs hang on "walkleg_L/R" pivots that swing while it walks.
+    Faces +y, about 5.2 tall at scale 1 (kid size)."""
+    ink, edge = "#0d0d14", "#1c1b2b"
+    for sx, nm in ((-1, "L"), (1, "R")):
+        piv = _pivot(k, "walkleg_" + nm, (sx * 0.5, 0, 2.0), sx)
+        _adopt(piv, [k.box((0.95, 1.0, 2.0), (sx * 0.5, 0, 1.0), ink, rough=0.95, bevel=0.08)])
+    k.box((2.0, 1.0, 2.0), (0, 0, 3.0), ink, rough=0.95, bevel=0.1)                         # torso
+    for sx in (-1, 1):
+        k.box((0.95, 0.95, 2.0), (sx * 1.5, 0, 3.0), edge, rough=0.95, bevel=0.1)            # arms
+        k.box((0.26, 0.08, 0.3), (sx * 0.28, 0.66, 4.72), "#ffffff", emit=6.0, rough=0.4, bevel=0.03)   # eyes
+    k.box((1.25, 1.2, 1.2), (0, 0, 4.6), ink, rough=0.95, bevel=0.3)                         # head
+    if girl:
+        for sx in (-1, 1):
+            k.sphere(0.36, (sx * 0.85, -0.1, 4.95), edge, rough=0.95)                       # pigtail buns
+            k.box((0.32, 0.32, 0.9), (sx * 0.95, -0.15, 4.4), edge, rough=0.95, bevel=0.1)   # pigtails
+    else:
+        for i, (x, r) in enumerate(((-0.4, 20), (0.0, 0), (0.4, -20))):
+            k.box((0.4, 0.5, 0.45), (x, -0.05, 5.3), edge, rot=(0, r, 0), rough=0.95, bevel=0.1)   # messy hair
+
+
+def seal(k, ball=False):
+    """A friendly grey seal sitting up on its tail (2026-12-29): plump rounded body, pale belly, big shiny eyes,
+    whiskers, black nose. The front flippers hang on "sealflip_L/R" pivots; sets.prop() swings them together in
+    front of its chest to clap during the plan's "clap" times. Faces +y, about 4 tall at scale 1."""
+    grey, belly, dark = "#7d8796", "#c9d1dc", "#3b4250"
+    k.box((2.0, 1.9, 2.2), (0, -0.1, 1.1), grey, rough=0.45, bevel=0.6)                      # lower body
+    k.box((1.7, 1.6, 1.6), (0, 0.05, 2.5), grey, rough=0.45, bevel=0.55)                     # chest
+    k.box((1.2, 0.5, 2.4), (0, 0.75, 1.75), belly, rough=0.5, bevel=0.22)                    # pale belly
+    k.sphere(0.78, (0, 0.25, 3.55), grey, scale=(1.0, 0.95, 0.9), rough=0.4)                 # head
+    k.sphere(0.4, (0, 0.85, 3.35), belly, scale=(1.1, 0.8, 0.7), rough=0.45)                 # muzzle
+    k.sphere(0.14, (0, 1.15, 3.5), "#111111", scale=(1.3, 0.8, 0.9), rough=0.2)              # nose
+    k.box((0.3, 0.05, 0.05), (0, 1.12, 3.18), dark, bevel=0.01)                              # smile
+    for sx in (-1, 1):
+        k.sphere(0.2, (sx * 0.34, 0.86, 3.82), "#111111", scale=(1, 0.6, 1.1), rough=0.15)   # big eyes
+        k.sphere(0.06, (sx * 0.3, 0.97, 3.9), "#ffffff", rough=0.1)
+        for i in range(3):                                                                  # whiskers
+            k.box((0.55, 0.025, 0.025), (sx * 0.5, 1.0, 3.3 + i * 0.07), "#e5e7eb",
+                  rot=(0, sx * (10 - 10 * i), 0), bevel=0.0)
+        k.box((0.9, 0.6, 0.18), (sx * 0.55, -1.25, 0.09), dark, rot=(0, 0, sx * 25), bevel=0.08)   # tail flippers
+        piv = _pivot(k, "sealflip_" + ("L" if sx < 0 else "R"), (sx * 0.85, 0.35, 2.35), sx)
+        f = k.box((1.15, 0.22, 0.5), (sx * (0.85 + 0.55), 0.35, 2.2), dark, rot=(0, sx * 20, 0), rough=0.4,
+                  bevel=0.1)
+        _adopt(piv, [f])
+    if ball:
+        k.sphere(0.45, (0, 1.05, 4.0), "#ef4444", rough=0.3)
+        k.box((0.92, 0.1, 0.12), (0, 1.05, 4.0), "#ffffff", bevel=0.02)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -314,6 +386,10 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         bogeyman(k, reach="reach" in arg.split(":"))
     elif style == "snowman":                         # "snowman" or "snowman:#3b82f6" (scarf colour)
         snowman(k, scarf=arg or "#d8262c")
+    elif style == "shadow":
+        shadow(k, girl="girl" in arg.split(":"))
+    elif style == "seal":
+        seal(k, ball="ball" in arg.split(":"))
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)

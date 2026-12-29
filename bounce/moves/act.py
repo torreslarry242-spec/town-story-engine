@@ -131,6 +131,9 @@ POSES = {
                "head.turn": 10, "torso.twist": 25},
     "wave": {"rarm.raise": -25, "rarm.swing": 162, "head.tilt": 10},
 }
+# clapping (2026-12-29): alternate "clap_open" / "clap" a few frames apart for a clapping game
+POSES["clap"] = {"arms.swing": (88, 88), "arms.raise": (-14, -14), "arms.twist": (4, 4), "head.nod": -4}
+POSES["clap_open"] = {"arms.swing": (84, 84), "arms.raise": (16, 16), "arms.twist": (-6, -6), "head.nod": -4}
 POSES["ta-da"] = POSES["tada"] = POSES["both_arms_up"]
 POSES["carry"] = POSES["hold_forward"]
 

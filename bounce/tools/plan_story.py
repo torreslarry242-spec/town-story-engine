@@ -280,7 +280,8 @@ def add_turkeys(S, b, at, actors):
                      base * _lerp(sk, t, 1.0))
                     for (t, x_, y_, yw, z, pt) in keys]
         S.props.append(dict(kind="turkey", pos=(x, y, 0.0), yaw=yaw, scale=tk.get("scale", 1.0), path=keys,
-                            vis=vis, style=tk.get("style", "turkey")))
+                            vis=vis, style=tk.get("style", "turkey"),
+                            clap=[[at(a), at(b_)] for a, b_ in tk.get("clap", [])]))   # seal flipper claps
         out[tk["id"]] = (x, y)
     return out
 

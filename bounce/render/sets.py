@@ -1311,6 +1311,32 @@ def prop(p, fps=24):
                     w.rotation_euler = (0, math.radians(-sx * (30 + 25 * math.sin(i / fps * 2 * math.pi * rate))),
                                         math.radians(sx * 10))           # V-shaped, beating around 30 deg up
                     w.keyframe_insert("rotation_euler", frame=i + 1)
+        flips = [o for o in _all_children(r) if o.name.startswith("sealflip")]
+        legs = [o for o in _all_children(r) if o.name.startswith("walkleg")]
+        if (flips or legs) and p.get("path"):    # seal claps (p["clap"] = [[t0, t1], ...]) / shadow leg swing
+            path = p["path"]
+            t_end = path[-1][0]
+            claps = p.get("clap") or []
+            rate = p.get("clap_rate", 2.6)
+            nfr = int(t_end * fps) + 2
+            for i in range(nfr):
+                t = i / fps
+                if flips:
+                    on = [c for c in claps if c[0] <= t <= c[1]]
+                    a = 30.0
+                    if on:                       # 30 deg out at rest; swings to ~88 deg, flippers meet in front
+                        a = 59.0 - 29.0 * math.cos((t - on[0][0]) * 2 * math.pi * rate)
+                    for w in flips:
+                        w.rotation_euler = (0, 0, math.radians(w.get("side", 1) * a))
+                        w.keyframe_insert("rotation_euler", frame=i + 1)
+                if legs:
+                    j = min(len(path) - 1, max(1, int(round(t * 12))))
+                    ka, kb = path[j - 1], path[j]
+                    moving = math.hypot(kb[1] - ka[1], kb[2] - ka[2]) > 1e-3
+                    sw = 32.0 * math.sin(t * 2 * math.pi * 1.8) if moving else 0.0
+                    for w in legs:
+                        w.rotation_euler = (math.radians(w.get("side", 1) * sw), 0, 0)
+                        w.keyframe_insert("rotation_euler", frame=i + 1)
         if p.get("kind") == "turkey" and p.get("path"):
             sc = p.get("scale", 1.0) * (p.get("size_mult", 1.0))
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
