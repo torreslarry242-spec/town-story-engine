@@ -17,6 +17,9 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
               ("shadow:girl" adds pigtails); about 5.2 tall at scale 1, same as the kids
   seal        a friendly grey seal sitting up; its front flippers clap when the plan gives "clap": [["w2", "w9"]]
               ("seal:ball" balances a red ball on its nose); about 4 tall at scale 1
+  nose        a kid's nose that grows when they lie (2026-12-30): a long rounded nose, base at the origin, pointing
+              +y ("nose:#8d5524" = skin colour). Put it on the kid's face, ~4.3 up (z_keys), a little in front of
+              them, then grow it with "scale_keys" (about 0.3 = a normal nose, 3+ = a huge one)
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -27,7 +30,7 @@ import math
 import proplib
 
 STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "cat", "gatekeeper", "bogeyman", "snowman",
-          "shadow", "seal")
+          "shadow", "seal", "nose")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -365,6 +368,12 @@ def seal(k, ball=False):
         k.box((0.92, 0.1, 0.12), (0, 1.05, 4.0), "#ffffff", bevel=0.02)
 
 
+def nose(k, skin="#c68642"):
+    """A long rounded nose that points +y from its base at the origin (used for lie-growing noses)."""
+    k.sphere(0.5, (0, 0.9, 0), skin, scale=(1.0, 1.8, 1.0), rough=0.6)
+    k.sphere(0.34, (0, 1.75, 0), "#e5604f", rough=0.5)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -390,6 +399,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         shadow(k, girl="girl" in arg.split(":"))
     elif style == "seal":
         seal(k, ball="ball" in arg.split(":"))
+    elif style == "nose":
+        nose(k, skin=arg or "#c68642")
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)

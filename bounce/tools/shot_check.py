@@ -277,6 +277,8 @@ def check(S, fps=12):
             bb = a.bounds(t, hair=0.0)
             lo, hi = [v + 0.35 for v in bb["min"]], [v - 0.35 for v in bb["max"]]
             for name, clo, chi in crs:
+                if str(name).startswith("nose"):        # a nose sits on its owner's face on purpose
+                    continue
                 ov = min(min(hi[q], chi[q]) - max(lo[q], clo[q]) for q in range(3))
                 if ov > 0.25 and ov > worst.get((a.name, name), (0, 0))[1]:
                     worst[(a.name, name)] = (t, ov)
